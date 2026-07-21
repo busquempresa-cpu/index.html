@@ -1,0 +1,1680 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Cashback</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-gray-100 font-sans text-gray-800">
+
+    <header class="bg-blue-600 text-white p-4 flex justify-between items-center shadow-md sticky top-0 z-50">
+        <div class="flex items-center gap-2">
+            <i data-lucide="wallet" class="w-6 h-6"></i>
+            <h1 class="text-xl font-bold tracking-wide">Meu Cashback</h1>
+        </div>
+        <button id="btn-menu" class="p-1 hover:bg-blue-700 rounded transition">
+            <i data-lucide="menu" class="w-6 h-6"></i>
+        </button>
+    </header>
+
+    <div id="sidebar" class="fixed top-0 right-0 h-full w-64 bg-white shadow-2xl transform translate-x-full transition-transform duration-300 ease-in-out z-50 p-5 flex flex-col justify-between">
+        <div>
+            <div class="flex justify-between items-center mb-6 pb-3 border-b">
+                <span class="font-bold text-gray-700">Navegação</span>
+                <button id="btn-close-menu" class="text-gray-500 hover:text-red-500">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <nav class="flex flex-col gap-3">
+                <button onclick="navegar('guia')" class="flex items-center gap-3 p-3 rounded-lg text-left hover:bg-blue-50 text-gray-700 font-medium w-full">
+                    <i data-lucide="store" class="w-5 h-5 text-blue-600"></i> Empresas Parceiras
+                </button>
+              
+                <button id="menu-btn-cliente" onclick="navegar('cliente')" class="flex items-center gap-3 p-3 rounded-lg text-left hover:bg-blue-50 text-gray-700 font-medium w-full hidden">
+                    <i data-lucide="user" class="w-5 h-5 text-blue-600"></i> Área do Cliente
+                </button>
+                <button id="menu-btn-empresario" onclick="navegar('empresario')" class="flex items-center gap-3 p-3 rounded-lg text-left hover:bg-blue-50 text-gray-700 font-medium w-full hidden">
+                    <i data-lucide="briefcase" class="w-5 h-5 text-blue-600"></i> Área do Lojista
+                </button>
+                <hr id="menu-separador-admin" class="my-2 hidden">
+                <button id="menu-btn-admin" onclick="navegar('adm')" class="flex items-center gap-3 p-3 rounded-lg text-left hover:bg-red-50 text-red-600 font-medium w-full hidden">
+                    <i data-lucide="shield-alert" class="w-5 h-5"></i> Painel ADM Master
+                </button>
+            </nav>
+        </div>
+
+        <div class="border-t pt-4 space-y-2">
+            <button onclick="abrirModalLegal('faq')" class="flex items-center gap-2 text-xs text-gray-500 hover:text-blue-600 font-medium w-full text-left">
+                <i data-lucide="help-circle" class="w-4 h-4"></i> Central de Ajuda (FAQ)
+            </button>
+            <div class="flex justify-between text-[11px] text-gray-400 font-semibold px-1">
+                <button onclick="abrirModalLegal('termos')" class="hover:underline">Termos de Uso</button>
+                <span>•</span>
+                <button onclick="abrirModalLegal('privacidade')" class="hover:underline">Privacidade</button>
+            </div>
+            <button id="btn-sidebar-sair" onclick="deslogar()" class="flex items-center gap-3 p-2 rounded-lg text-left hover:bg-gray-100 text-gray-500 font-medium w-full mt-2 hidden">
+                <i data-lucide="log-out" class="w-4 h-4"></i> Sair da Conta
+            </button>
+        </div>
+    </div>
+
+    <main class="max-w-md mx-auto p-4 pb-12">
+
+        <section id="tela-login" class="tela-app">
+            <div class="text-center my-8">
+                <div class="bg-blue-600 text-white w-16 h-16 rounded-2xl flex items-center justify-center mx-auto shadow-md mb-3">
+                    <i data-lucide="wallet" class="w-8 h-8"></i>
+                </div>
+                <h2 class="text-2xl font-black text-gray-800">Meu Cashback</h2>
+                <p class="text-sm text-gray-500 mt-1">Economize e ganhe dinheiro em lojas locais</p>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl shadow-sm border mb-4">
+                <div class="mb-4">
+                    <label class="block text-xs font-bold text-gray-600 mb-1">SEU E-MAIL</label>
+                    <input id="login-email" type="email" placeholder="seuemail@exemplo.com" class="w-full border p-2.5 rounded-lg focus:outline-blue-500">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-xs font-bold text-gray-600 mb-1">SUA SENHA</label>
+                    <input id="login-senha" type="password" placeholder="******" class="w-full border p-2.5 rounded-lg focus:outline-blue-500">
+                </div>
+                <div class="text-right mb-6">
+                    <button onclick="window.recuperarSenhaAcesso()" class="text-xs text-blue-600 font-semibold hover:underline">Esqueceu sua senha?</button>
+                </div>
+
+                <button onclick="realizarLogin()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition mb-3 shadow-sm">
+                    Entrar no Aplicativo
+                </button>
+
+                <button onclick="window.realizarLoginGoogle()" class="w-full bg-white hover:bg-gray-50 text-gray-700 font-semibold py-2.5 border rounded-lg transition mb-4 flex items-center justify-center gap-2 text-sm shadow-sm">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24">
+                        <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v3.92h6.69a5.74 5.74 0 0 1-2.49 3.77v3.12h4.01c2.34-2.16 3.68-5.32 3.68-8.74z"/>
+                        <path fill="#34A853" d="M12 24c3.24 0 5.97-1.08 7.96-2.91l-4.01-3.12c-1.12.75-2.55 1.19-3.95 1.19-3.05 0-5.64-2.06-6.56-4.83H1.31v3.22A12 12 0 0 0 12 24z"/>
+                        <path fill="#FBBC05" d="M5.44 14.33A7.17 7.17 0 0 1 5.06 12c0-.81.14-1.6.38-2.33V6.45H1.31A11.94 11.94 0 0 0 0 12c0 2.23.61 4.32 1.31 6.45l4.13-3.22z"/>
+                        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.44-3.44A11.92 11.92 0 0 0 12 0 12 12 0 0 0 1.31 6.45l4.13 3.22c.92-2.77 3.51-4.83 6.56-4.83z"/>
+                    </svg>
+                    Entrar com o Google
+                </button>
+
+                <p class="text-center text-sm text-gray-500">
+                    Não tem uma conta? <button onclick="navegar('cadastro')" class="text-blue-600 font-bold underline">Cadastre-se</button>
+                </p>
+            </div>
+            <div class="mt-6 flex justify-center gap-3 text-xs text-gray-400 font-semibold border-t pt-4">
+                <button onclick="abrirModalLegal('faq')" class="hover:text-blue-600 transition-colors">Central de Ajuda (FAQ)</button>
+                <span>•</span>
+                <button onclick="abrirModalLegal('termos')" class="hover:text-blue-600 transition-colors">Termos de Uso</button>
+                <span>•</span>
+                <button onclick="abrirModalLegal('privacidade')" class="hover:text-blue-600 transition-colors">Privacidade</button>
+            </div>
+        </section>
+
+        <section id="tela-cadastro" class="tela-app hidden">
+            <button onclick="navegar('login')" class="text-blue-600 flex items-center gap-1 text-sm font-semibold mb-4">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i> Voltar
+            </button>
+            <div class="bg-white p-6 rounded-2xl shadow-sm border">
+                <h2 class="text-xl font-bold mb-4">Criar Nova Conta</h2>
+                <div class="mb-3">
+                    <label class="block text-xs font-bold text-gray-600 mb-1">PERFIL</label>
+                    <select id="cad-tipo" onchange="alternarCamposCadastro()" class="w-full border p-2.5 rounded-lg bg-white">
+                        <option value="cliente">Sou Cliente</option>
+                        <option value="lojista">Sou Lojista / Empresário</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label id="label-nome" class="block text-xs font-bold text-gray-600 mb-1">NOME COMPLETO</label>
+                    <input id="cad-nome" type="text" class="w-full border p-2.5 rounded-lg">
+                </div>
+                <div class="mb-3">
+                    <label id="label-doc" class="block text-xs font-bold text-gray-600 mb-1">CPF</label>
+                    <input id="cad-doc" type="text" placeholder="Apenas números" class="w-full border p-2.5 rounded-lg">
+                </div>
+
+                <div id="campos-exclusivos-lojista" class="hidden space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">RAMO DE ATUAÇÃO</label>
+                        <input id="cad-ramo" type="text" placeholder="Ex: Gráfica" class="w-full border p-2.5 rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">ENDEREÇO DA LOJA</label>
+                        <input id="cad-endereco" type="text" placeholder="Rua, Número, Centro" class="w-full border p-2.5 rounded-lg">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">WHATSAPP</label>
+                        <input id="cad-whatsapp" type="text" placeholder="DDD + Número" class="w-full border p-2.5 rounded-lg">
+                    </div>
+                    <div class="bg-blue-50 p-3 rounded-xl border border-blue-100">
+                        <label class="block text-xs font-bold text-blue-900 mb-1">🔑 CRIE SEU PIN LOJA (4 DÍGITOS)</label>
+                        <input id="cad-pin" type="password" maxlength="4" placeholder="Ex: 1234" class="w-full border p-2 rounded-lg text-center font-bold">
+                    </div>
+                    <div class="bg-green-50 p-3 rounded-xl border border-green-100">
+                        <label class="block text-xs font-bold text-green-900 mb-1">💸 SUA CHAVE PIX PARA RECEBIMENTOS</label>
+                        <input id="cad-pix" type="text" placeholder="CNPJ, E-mail, Celular ou Chave Aleatória" class="w-full border p-2 rounded-lg font-medium bg-white">
+                    </div>
+                </div>
+
+                <div class="mb-3 mt-3">
+                    <label class="block text-xs font-bold text-gray-600 mb-1">E-MAIL</label>
+                    <input id="cad-email" type="email" class="w-full border p-2.5 rounded-lg">
+                </div>
+                <div class="mb-6">
+                    <label class="block text-xs font-bold text-gray-600 mb-1">SENHA</label>
+                    <input id="cad-senha" type="password" class="w-full border p-2.5 rounded-lg">
+                </div>
+
+                <div class="mb-4 flex flex-col gap-2 text-sm text-gray-600 balance-text">
+                    <label class="flex items-start gap-2 cursor-pointer">
+                        <input type="checkbox" id="chk_termos" class="mt-1 rounded border-gray-300 text-green-600 focus:ring-green-500">
+                        <span>Li e concordo com os <a href="#" onclick="event.preventDefault(); abrirModalLegal('termos');" class="text-green-600 underline font-semibold">Termos de Uso</a></span>
+                    </label>
+                   
+                    <label class="flex items-start gap-2 cursor-pointer">
+                        <input type="checkbox" id="chk_politica" class="mt-1 rounded border-gray-300 text-green-600 focus:ring-green-500">
+                        <span>Li e concordo com a <a href="#" onclick="event.preventDefault(); abrirModalLegal('privacidade');" class="text-green-600 underline font-semibold">Política de Privacidade</a>.</span>
+                    </label>
+                </div>
+                <button onclick="window.realizarCadastroEx()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-lg shadow-sm">Finalizar Cadastro</button>
+            </div>
+        </section>
+
+        <section id="tela-guia" class="tela-app hidden">
+            <h2 class="text-xl font-bold mb-4 text-blue-800">Empresas Parceiras</h2>
+            <button onclick="voltarDaListaEmpresas()" class="text-blue-600 flex items-center gap-1 text-sm font-semibold mb-4">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i> Voltar
+            </button>
+
+            <div class="relative mb-4">
+                <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none"></i>
+                <input type="text" id="busca-empresas" placeholder="Buscar empresa..." class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:border-blue-500 text-sm">
+            </div> 
+            <div id="lista-empresas-container" class="space-y-3"></div>
+        </section>
+
+        <section id="tela-detalhes-empresa" class="tela-app hidden">
+            <button onclick="navegar('guia')" class="text-blue-600 flex items-center gap-1 text-sm font-semibold mb-4">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i> Voltar
+            </button>
+            <div class="bg-white rounded-2xl border p-5 shadow-sm">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <h2 id="detalhe-nome" class="text-2xl font-black text-gray-800">Nome</h2>
+                        <p id="detalhe-ramo" class="text-sm text-gray-500">Ramo</p>
+                    </div>
+                    <div class="flex flex-col items-end gap-1">
+                        <span id="detalhe-cashback" class="bg-green-600 text-white text-xs font-bold px-3 py-1 rounded-full">0%</span>
+                        <span id="detalhe-teto" class="bg-orange-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">0%</span>
+                    </div>
+                </div>
+                <hr class="my-4">
+                <div class="flex flex-col gap-4">
+                    <div class="flex items-start gap-3">
+                        <i data-lucide="map-pin" class="text-gray-400 w-5 h-5 mt-0.5"></i>
+                        <div>
+                            <p class="text-xs font-bold text-gray-400 uppercase">Endereço</p>
+                            <p id="detalhe-endereco" class="text-sm text-gray-700 font-medium"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 mt-6">
+                    <a id="btn-rota-maps" target="_blank" class="bg-blue-50 border border-blue-200 hover:bg-blue-100 text-blue-700 font-bold py-2.5 px-4 rounded-xl text-center text-xs flex items-center justify-center gap-2 transition">
+                        <i data-lucide="map" class="w-4 h-4"></i> Ver no Maps
+                    </a>
+                    <a id="btn-chat-whatsapp" target="_blank" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2.5 px-4 rounded-xl text-center text-xs flex items-center justify-center gap-2 transition shadow-sm">
+                        <i data-lucide="message-circle" class="w-4 h-4"></i> Chamar no Whats
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <section id="tela-cliente" class="tela-app hidden">
+            <div class="bg-gradient-to-br from-blue-600 to-blue-800 text-white p-6 rounded-2xl shadow-lg mb-4">
+                <p id="cliente-boas-vindas" class="text-xs opacity-80 uppercase font-semibold">Carregando...</p>
+                <h3 id="cliente-saldo-pontos" class="text-3xl font-black mt-1">0 Pontos</h3>
+                <p id="cliente-saldo-reais" class="text-[11px] opacity-90 mt-1">(Equivale a R$ 0,00)</p>
+             
+                <div class="mt-3 pt-2 border-t border-white/20 flex items-center gap-1.5 text-[10px] opacity-90 bg-black/10 p-2 rounded-lg">
+                    <i data-lucide="clock" class="w-3.5 h-3.5 text-amber-300"></i>
+                    <span>Seus pontos acumulam e <strong>vencem após 90 dias</strong> da data de emissão.</span>
+                </div>
+            </div>
+            
+            <button id="btn-ativar-qr" class="w-full bg-white border border-blue-200 text-blue-600 font-bold py-3 px-4 rounded-xl shadow-sm mb-4 flex items-center justify-center gap-2">
+                <i data-lucide="qr-code"></i> Mostrar Meu QR Code p/ Lojista
+            </button>
+            <div id="area-qrcode-cliente" class="hidden bg-white p-6 rounded-xl border mb-4 text-center flex flex-col items-center">
+                <div id="qrcode-canvas" class="p-2 bg-white border rounded-lg"></div>
+                <p id="txt-token-seguranca-manual" class="mt-2 text-sm font-bold text-blue-700 tracking-wider bg-blue-50 px-3 py-1 rounded border border-blue-100"></p>
+                <p class="text-[10px] text-gray-400 mt-1">Este código muda a cada acesso para garantir sua segurança contra resgates indevidos.</p>
+                <button onclick="fecharQrCodeCliente()" class="mt-4 text-xs text-red-500 font-semibold underline">Fechar</button>
+            </div>
+
+            <div class="bg-white p-4 rounded-xl border">
+                <h3 class="font-bold text-xs uppercase tracking-wide text-gray-500 mb-3 flex items-center gap-1"><i data-lucide="history" class="w-4 h-4"></i> Extrato de Pontos</h3>
+                <div id="cliente-lista-historico" class="space-y-2 max-h-48 overflow-y-auto"></div>
+            </div>
+        </section>
+
+        <section id="tela-empresario" class="tela-app hidden">
+            <h2 id="lojista-boas-vindas" class="text-xl font-bold mb-4">Painel do Lojista</h2>
+         
+            <div class="grid grid-cols-2 gap-3 mb-4">
+                <div class="bg-white p-4 rounded-xl border flex flex-col justify-between">
+                    <div>
+                        <p class="text-[10px] text-gray-400 uppercase font-bold">Pontos Disponíveis</p>
+                        <h4 id="lojista-saldo-distribuir" class="text-lg font-black text-blue-600 mt-1">0 pts</h4>
+                    </div>
+                    <button id="btn-recarga" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-xl text-xs transition mt-2">
+                        Recarregar
+                    </button>
+                </div>
+                <div class="bg-white p-4 rounded-xl border flex flex-col justify-between">
+                    <div>
+                        <p class="text-[10px] text-gray-400 uppercase font-bold">A Receber (Resgates)</p>
+                        <h4 id="lojista-a-receber" class="text-lg font-black text-green-600 mt-1">R$ 0,00</h4>
+                    </div>
+                    <div class="mt-2 space-y-1">
+                        <button onclick="window.transferirParaCredito()" class="w-full bg-green-600 hover:bg-green-700 text-white text-[9px] py-1.5 rounded font-bold flex items-center justify-center gap-1 shadow-sm transition">
+                            <i data-lucide="refresh-cw" class="w-2.5 h-2.5"></i> Virar Pontos
+                        </button>
+                        <button id="btn-solicitar-saque-money" class="w-full text-white text-[9px] py-1.5 rounded font-bold flex items-center justify-center gap-1 shadow-sm transition opacity-50 cursor-not-allowed" disabled>
+                            <i data-lucide="banknote" class="w-2.5 h-2.5"></i> Solicitar Saque (Pix)
+                        </button>
+                        <div class="mt-3 pt-2 border-t border-emerald-200/60 flex items-center justify-between text-[11px]">
+                            <span class="text-emerald-700 font-medium">Chave Pix:</span>
+                            <span id="txt-lojista-pix" class="text-emerald-950 font-bold tracking-wide select-all">Carregando...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-xl border mb-4 space-y-3">
+                <div class="flex items-center justify-between border-b pb-2">
+                    <span class="text-xs text-gray-500 font-bold uppercase tracking-wide">Teto de Aceitação fixado:</span>
+                    <span class="text-sm font-black text-orange-600 bg-orange-50 px-2.5 py-0.5 rounded border border-orange-200"><span id="txt-limite-resgate-loja">20</span>% em pts</span>
+                </div>
+                <div class="flex gap-2 items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <input id="input-config-cashback" type="number" value="5" class="w-14 border p-1 rounded font-bold text-center text-sm focus:outline-blue-500">
+                        <span class="text-[11px] text-gray-500 font-bold">% Oferta Cashback Atual</span>
+                    </div>
+                    <button onclick="window.salvarConfigCashbackEx()" class="bg-gray-800 hover:bg-gray-900 text-white text-xs font-bold py-1.5 px-3 rounded-lg transition">Publicar Oferta</button>
+                </div>
+                <p class="text-[10px] text-amber-600 bg-amber-50 p-1.5 rounded border border-amber-100 font-semibold text-center">📅 Alterações de cashback permitidas apenas aos <strong>Sábados ou Domingos</strong>.</p>
+            </div>
+
+            <div class="bg-white p-2 rounded-xl border mb-4 flex gap-1">
+                <button id="tab-dar" onclick="mudarAbaBalcao('dar')" class="w-1/2 text-center py-2 text-xs font-bold rounded-lg bg-blue-600 text-white transition">
+                    1. Enviar Cashback
+                </button>
+                <button id="tab-receber" onclick="mudarAbaBalcao('receber')" class="w-1/2 text-center py-2 text-xs font-bold rounded-lg bg-gray-100 text-gray-600 transition">
+                    2. Receber do Cliente
+                </button>
+            </div>
+
+            <div class="bg-white p-5 rounded-xl border mb-4 shadow-sm">
+                <div class="flex flex-col gap-3">
+                    <div>
+                        <button onclick="abrirCameraScanner()" class="w-full bg-gray-800 text-white text-xs font-bold py-2 rounded flex items-center justify-center gap-2 mb-2">
+                            <i data-lucide="camera" class="w-4 h-4"></i> Abrir Câmera do Leitor
+                        </button>
+                        <div id="reader" class="hidden w-full bg-black rounded overflow-hidden"></div>
+                    </div>
+                 
+                    <div class="w-full block">
+                        <label class="block text-xs font-bold text-gray-600 mb-1">👤 CPF DO CLIENTE</label>
+                        <input id="input-cpf-cliente" type="text" placeholder="000.000.000-00" class="w-full border p-2 rounded-lg font-bold text-center mb-2 block">
+                     
+                        <button id="btn-consultar-saldo-balcao" onclick="window.consultarSaldoClienteCPF()" type="button" class="hidden w-full bg-blue-600 hover:bg-blue-700 text-white text-xs py-2.5 px-4 rounded-lg font-bold transition shadow-sm border-none text-center clear-both">
+                            🔍 Consultar Saldo deste CPF
+                        </button>
+                     
+                        <div id="resultado-consulta-saldo" class="hidden w-full mt-2 p-2 rounded-lg text-xs font-bold text-center block"></div>
+                    </div>
+
+                    <div id="container-campo-dar">
+                        <label class="block text-xs font-bold text-gray-600 mb-1">VALOR TOTAL DA VENDA (R$)</label>
+                        <input id="input-valor-compra" type="number" placeholder="R$ 0,00" class="w-full border p-2 rounded-lg">
+                    </div>
+
+                    <div id="container-campo-receber" class="hidden bg-orange-50 p-3 rounded-lg border border-orange-100 space-y-2">
+                        <div class="bg-blue-50 border border-blue-200 p-2 rounded-lg mb-2">
+                            <label class="block text-[11px] font-black text-blue-900 mb-1 uppercase">🛡️ CÓDIGO DE SEGURANÇA CLIENTE (4 DÍGITOS)</label>
+                            <input id="input-codigo-seguranca-cliente" type="password" maxlength="4" placeholder="Ex: 1234" class="w-full border p-2 rounded-lg text-center font-bold bg-white text-blue-900 placeholder-blue-300">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-orange-950 mb-1">VALOR BRUTO DA COMPRA ATUAL (R$)</label>
+                            <input id="input-valor-venda-receber" type="number" placeholder="R$ 0,00" oninput="window.calcularSugestaoMaxPontos()" class="w-full border p-2 rounded-lg bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-orange-900 mb-1">PONTOS QUE O CLIENTE VAI USAR</label>
+                            <input id="input-desconto" type="number" placeholder="Ex: 50" class="w-full border p-2 rounded-lg bg-white">
+                            <p id="feedback-limite-resgate" class="text-[10px] text-blue-700 font-bold mt-1">Cada 5 pontos equivalem a R$ 1,00 de abatimento.</p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 mb-1">NÚMERO DA NOTA FISCAL <span class="text-[10px] text-gray-300 font-normal">(OPCIONAL)</span></label>
+                        <input id="input-nota-fiscal" type="text" placeholder="Ex: 002345" class="w-full border p-2 rounded-lg text-sm">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">🔑 PIN / CHAVE MESTRA LOJA</label>
+                        <input id="input-pin" type="password" maxlength="4" placeholder="****" class="w-full border p-2 rounded-lg text-center font-mono">
+                    </div>
+                    <button onclick="window.processarTransacaoBalcao()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-lg shadow mt-1">
+                        Confirmar Operação Balcão
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-xl border">
+                <h3 class="font-bold text-xs uppercase tracking-wide text-gray-500 mb-3"><i data-lucide="receipt"></i> Vendas de Hoje / Cancelamentos</h3>
+                <div id="lojista-lista-vendas" class="space-y-2 max-h-48 overflow-y-auto"></div>
+            </div>
+        </section>
+
+        <section id="tela-adm" class="tela-app hidden">
+            <div class="flex justify-between items-center mb-4 pb-2 border-b">
+                <h2 class="text-xl font-bold text-red-700 flex items-center gap-2"><i data-lucide="shield-check"></i> Administração Master</h2>
+                <button onclick="deslogar()" class="bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs font-bold px-3 py-1.5 rounded-lg flex items-center gap-1 transition">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Sair do Painel
+                </button>
+            </div>
+         
+            <div id="adm-auth" class="bg-white p-5 rounded-xl border shadow-sm text-center">
+                <p class="text-sm text-gray-600 mb-4 font-medium">O sistema detectou seu e-mail administrativo autenticado.</p>
+                <button onclick="liberarAdm()" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-lg shadow-sm transition flex items-center justify-center gap-2">
+                    <i data-lucide="unlock" class="w-4 h-4"></i> Ativar Painel de Controle
+                </button>
+            </div>
+         
+            <div id="adm-conteudo" class="hidden space-y-5">
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-white p-4 rounded-xl border shadow-sm flex flex-col justify-between border-l-4 border-l-blue-500">
+                        <div class="flex justify-between items-start text-gray-400">
+                            <span class="text-[10px] font-bold uppercase tracking-wider">Total Lojas</span>
+                            <i data-lucide="store" class="w-4 h-4"></i>
+                        </div>
+                        <h4 id="adm-total-empresas" class="text-xl font-black text-gray-800 mt-2">0</h4>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border shadow-sm flex flex-col justify-between border-l-4 border-l-purple-500">
+                        <div class="flex justify-between items-start text-gray-400">
+                            <span class="text-[10px] font-bold uppercase tracking-wider">Em Circulação</span>
+                            <i data-lucide="coins" class="w-4 h-4"></i>
+                        </div>
+                        <h4 id="adm-total-dinheiro" class="text-xl font-black text-gray-800 mt-2">R$ 0,00</h4>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border shadow-sm flex flex-col justify-between border-l-4 border-l-orange-500">
+                        <div class="flex justify-between items-start text-gray-400">
+                            <span class="text-[10px] font-bold uppercase tracking-wider">Repasses Devidos</span>
+                            <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                        </div>
+                        <h4 id="adm-total-repasse" class="text-xl font-black text-gray-800 mt-2">R$ 0,00</h4>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border shadow-sm flex flex-col justify-between border-l-4 border-l-green-500">
+                        <div class="flex justify-between items-start text-gray-400">
+                            <span class="text-[10px] font-bold uppercase tracking-wider">Taxas Lucradas</span>
+                            <i data-lucide="percent" class="w-4 h-4"></i>
+                        </div>
+                        <h4 id="adm-total-taxas" class="text-xl font-black text-gray-800 mt-2">R$ 0,00</h4>
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 rounded-xl border shadow-sm">
+                    <h3 class="text-xs font-bold uppercase tracking-wide text-red-600 mb-3 font-black flex items-center gap-1">🚨 Solicitou Saque (Pagar Pix)</h3>
+                    <div id="adm-lista-saques-pendentes" class="space-y-2 mb-4 text-xs"></div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-6">
+                        <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                            <h3 class="text-xs font-bold text-gray-600 mb-3 text-center uppercase tracking-wider">📊 Movimentação de Caixa (R$)</h3>
+                            <div class="relative w-full h-64">
+                                <canvas id="graficoMovimentacao"></canvas>
+                            </div>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                            <h3 class="text-xs font-bold text-gray-600 mb-3 text-center uppercase tracking-wider">👥 Fluxo de Pessoas Atendidas</h3>
+                            <div class="relative w-full h-64">
+                                <canvas id="graficoPessoas"></canvas>
+                            </div>
+                        </div>
+                    </div>        
+                    <h3 class="text-xs font-bold uppercase tracking-wide text-gray-400 mb-3 border-t pt-3">Estabelecimentos Credenciados</h3>
+                    <div id="adm-lista-empresas" class="space-y-2 max-h-60 overflow-y-auto text-xs"></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="modal-legal" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full max-h-[80vh] overflow-y-auto p-5 flex flex-col shadow-2xl">
+            <h3 id="modal-legal-titulo" class="font-black text-gray-800 text-lg mb-3">Título</h3>
+            <div id="modal-legal-corpo" class="text-xs text-gray-600 space-y-3 leading-relaxed"></div>
+            <button onclick="fecharModalLegal()" class="mt-5 w-full bg-gray-900 hover:bg-black text-white font-bold py-2.5 rounded-lg text-xs transition">Fechar Painel</button>
+        </div>
+    </div>
+
+    <div id="modalRecarga" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 flex flex-col shadow-2xl text-center">
+            <h3 class="font-black text-gray-800 text-lg mb-2">Recarregar Saldo de Balcão</h3>
+            <p class="text-xs text-gray-500 mb-4">Adquira um pacote padrão de créditos no valor fixo de R$ 220,00.</p>
+            <button id="btnGerarPix" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-lg text-xs transition mb-4">Gerar QR Code Pix</button>
+            <div class="flex flex-col items-center justify-center gap-2">
+                <img id="imagemQrCode" src="" alt="Aguardando geração..." class="max-w-[160px] bg-gray-100 border p-2 rounded-lg">
+                <input type="text" id="textoCopiaCola" readonly placeholder="Código Copia e Cola" class="w-full text-center p-2 border rounded bg-gray-50 text-xs font-mono select-all">
+            </div>
+            <button onclick="document.getElementById('modalRecarga').style.display = 'none'" class="mt-4 text-xs font-bold text-red-500 underline">Fechar Janela</button>
+        </div>
+    </div>
+
+    <script>
+        let html5QrcodeScanner = null;
+        let abaAtivaBalcao = 'dar';
+        const sidebar = document.getElementById('sidebar');
+
+        document.getElementById('btn-menu').addEventListener('click', () => {
+            sidebar.classList.remove('translate-x-full');
+            if (window.lucide) lucide.createIcons();
+        });
+        document.getElementById('btn-close-menu').addEventListener('click', () => sidebar.classList.add('translate-x-full'));
+
+        function navegar(tela) {
+            document.querySelectorAll('.tela-app').forEach(el => el.classList.add('hidden'));
+            sidebar.classList.add('translate-x-full');
+            fecharCameraScanner();
+            if (document.getElementById(`tela-${tela}`)) document.getElementById(`tela-${tela}`).classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function alternarCamposCadastro() {
+            const tipo = document.getElementById('cad-tipo').value;
+            const camposLojista = document.getElementById('campos-exclusivos-lojista');
+            document.getElementById('label-nome').innerText = tipo === 'lojista' ? "RAZÃO SOCIAL" : "NOME COMPLETO";
+            document.getElementById('label-doc').innerText = tipo === 'lojista' ? "CNPJ" : "CPF DO CLIENTE";
+            if (tipo === 'lojista') camposLojista.classList.remove('hidden'); else camposLojista.classList.add('hidden');
+        }
+
+        function mudarAbaBalcao(aba) {
+            abaAtivaBalcao = aba;
+            const btnDar = document.getElementById('tab-dar');
+            const btnReceber = document.getElementById('tab-receber');
+            const cDar = document.getElementById('container-campo-dar');
+            const cReceber = document.getElementById('container-campo-receber');
+         
+            const btnConsulta = document.getElementById('btn-consultar-saldo-balcao');
+            const boxResultado = document.getElementById('resultado-consulta-saldo');
+         
+            if(aba === 'dar') {
+                btnDar.className = "w-1/2 text-center py-2 text-xs font-bold rounded-lg bg-blue-600 text-white transition";
+                btnReceber.className = "w-1/2 text-center py-2 text-xs font-bold rounded-lg bg-gray-100 text-gray-600 transition";
+             
+                cDar.classList.remove('hidden');
+                cReceber.classList.add('hidden');
+
+                if(btnConsulta) {
+                    btnConsulta.classList.add('hidden');
+                    btnConsulta.classList.remove('block');
+                }
+                if(boxResultado) {
+                    boxResultado.classList.add('hidden');
+                    boxResultado.classList.remove('block');
+                }
+
+            } else {
+                btnReceber.className = "w-1/2 text-center py-2 text-xs font-bold rounded-lg bg-blue-600 text-white transition";
+                btnDar.className = "w-1/2 text-center py-2 text-xs font-bold rounded-lg bg-gray-100 text-gray-600 transition";
+             
+                cReceber.classList.remove('hidden');
+                cDar.classList.add('hidden');
+
+                if(btnConsulta) {
+                    btnConsulta.classList.remove('hidden');
+                    btnConsulta.classList.add('block');
+                }
+            }
+        }
+
+        function verDetalhesEmpresa(nome, ramo, cashback, endereco, whatsapp, tetoResgate) {
+            document.querySelectorAll('.tela-app').forEach(el => el.classList.add('hidden'));
+            document.getElementById('detalhe-nome').innerText = nome;
+            document.getElementById('detalhe-ramo').innerText = ramo;
+            document.getElementById('detalhe-cashback').innerText = `Ganha ${cashback}%`;
+         
+            const teto = tetoResgate || 20;
+            document.getElementById('detalhe-teto').innerText = `Aceita até ${teto}% em pts`;
+            document.getElementById('detalhe-endereco').innerText = endereco;
+         
+            const encodedEndereco = encodeURIComponent(endereco);
+            document.getElementById('btn-rota-maps').href = `https://www.google.com/maps/search/?api=1&query=${encodedEndereco}`;
+         
+            const limpoWhats = String(whatsapp).replace(/\D/g, '');
+            document.getElementById('btn-chat-whatsapp').href = `https://wa.me/55${limpoWhats}?text=Olá!%20Vi%20sua%20loja%20no%20app%20Meu%20Cashback.`;
+
+            document.getElementById('tela-detalhes-empresa').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function abrirCameraScanner() {
+            const containerReader = document.getElementById('reader');
+            containerReader.classList.remove('hidden');
+         
+            if(!html5QrcodeScanner) {
+                html5QrcodeScanner = new Html5QrcodeScanner("reader", {
+                    fps: 15,
+                    qrbox: { width: 250, height: 250 },
+                    aspectRatio: 1.0
+                }, false);
+            }
+         
+            html5QrcodeScanner.render((text) => {
+                if(text.includes('|')) {
+                    const partes = text.split('|');
+                    document.getElementById('input-cpf-cliente').value = partes[0];
+                    if(document.getElementById('input-codigo-seguranca-cliente')) {
+                        document.getElementById('input-codigo-seguranca-cliente').value = partes[1];
+                    }
+                } else {
+                    document.getElementById('input-cpf-cliente').value = text;
+                }
+                fecharCameraScanner();
+            }, (error) => {});
+        }
+
+        function fecharCameraScanner() {
+            if (html5QrcodeScanner) {
+                html5QrcodeScanner.clear().then(() => {
+                    document.getElementById('reader').classList.add('hidden');
+                }).catch(() => {
+                    document.getElementById('reader').classList.add('hidden');
+                });
+            }
+        }
+
+        function gerarQrCodeCliente(cpf) {
+            const canvas = document.getElementById('qrcode-canvas'); canvas.innerHTML = "";
+            document.getElementById('area-qrcode-cliente').classList.remove('hidden');
+         
+            const tokenSeguranca = Math.floor(1000 + Math.random() * 9000);
+            document.getElementById('txt-token-seguranca-manual').innerText = `CÓDIGO: ${tokenSeguranca}`;
+         
+            window.tokenClienteAtivo = tokenSeguranca;
+         
+            const payload = `${cpf}|${tokenSeguranca}`;
+            new QRCode(canvas, { text: payload, width: 140, height: 140 });
+        }
+        function fecharQrCodeCliente() { document.getElementById('area-qrcode-cliente').classList.add('hidden'); }
+
+        function abrirModalLegal(tipo) {
+            const t = document.getElementById('modal-legal-titulo');
+            const c = document.getElementById('modal-legal-corpo');
+            document.getElementById('modal-legal').classList.remove('hidden');
+
+            if(tipo === 'termos') {
+                t.innerText = "Termos de Uso e Serviço";
+                c.innerHTML = `
+                    <p class='mb-3'><strong>1. Objeto do Serviço:</strong> A plataforma consiste em um ecossistema digital de fidelidade local (cashback multilateral). O aplicativo fornece a tecnologia para que lojistas vendam/emitam e clientes acumulem e resgatem créditos comerciais dinâmicos em Reais (R$), utilizando o sistema de conversão estipulado em painel.</p>
+                    <p class='mb-3'><strong>2. Cadastro e Aprovação de Subcontas Comerciais:</strong> A liberação de uso do aplicativo para o lojista fica condicionada à criação automática e homologação de uma subconta vinculada ao seu CNPJ junto à nossa instituição de pagamentos parceira (Asaas). A plataforma reserva-se o direito de suspender ou recusar cadastros de lojistas que não enviem a documentação necessária ou operem em desconformidade com as políticas de risco financeiro do Banco Central do Brasil.</p>
+                    <p class='mb-3'><strong>3. Logística de Créditos, Saldos e Compensação:</strong> O lojista adquire pacotes de créditos pré-pagos. No ato do pagamento, o sistema executa o Split de Pagamento, direcionando a taxa de administração para a nossa conta principal e o saldo de cashback para a subconta exclusiva do lojista no Asaas. Quando um lojista distribui pontos, o valor fica virtualmente bloqueado em seu painel e garantido pelo saldo real na subconta.</p>
+                    <p class='mb-3'><strong>4. Regra de Validade e Expiração dos Pontos (90 Dias):</strong> Os pontos distribuídos aos clientes finais (usuários) possuem validade estrita de <strong>90 (noventa) dias</strong> a contar da data de sua emissão. Caso o cliente final não utilize os pontos dentro deste prazo, eles serão automaticamente expirados e eliminados da plataforma, retornando o saldo equivalente para a governança do ecossistema, sem direito a reembolso ou reativação.</p>
+                    <p class='mb-3'><strong>5. Regra de Saque Mínimo (R$ 100):</strong> Os valores líquidos disponíveis para transferência ou resgate em espécie nas subcontas dos lojistas, decorrentes da câmara de compensação e liquidação de créditos, possuem uma trava de segurança e <strong>só poderão ser sacados ou transferidos para a conta bancária de destino caso atinjam o valor mínimo de R$ 100,00 (cem reais)</strong> por solicitação.</p>
+                    <p class='mb-3'><strong>6. Compensação Multilateral:</strong> O lojista declara celeridade de que o aplicativo opera como câmara de compensação. Quando um cliente resgata pontos em seu estabelecimento originados em outras lojas, o sistema efetuará transferências eletrônicas diretas entre as subcontas parceiras no Asaas para liquidar o saldo em favor do lojista recebedor, tornando-o disponível para saque respeitando a trava de valor mínimo.</p>
+                    <p class='mb-3'><strong>7. Responsabilidades Fiscais:</strong> Cada lojista parceiro é única e exclusivamente responsável pela emissão dos documentos fiscais relativos às mercadorias vendidas e aos descontos/cashbacks concedidos aos seus clientes. A plataforma emitirá nota fiscal de prestação de serviços de marketing correspondente apenas ao valor da taxa de administração retida no split.</p>
+                    <p class='mb-2'><strong>8. Rescisão:</strong> A qualquer momento, o lojista poderá solicitar o encerramento de sua conta. Os saldos remanescentes em sua subconta que não estejam vinculados a pontos já distribuídos e ativos em poder de clientes finais serão liberados para saque definitivo para a conta bancária de mesma titularidade (mesmo CNPJ).</p>
+                `;
+            } else if(tipo === 'privacidade') {
+                t.innerText = "Política de Privacidade";
+                c.innerHTML = `
+                    <p class='mb-3 text-xs text-gray-500'>Última atualização: Julho de 2026.</p>
+                    <p class='mb-3'>Esta Política de Privacidade descreve como nossa plataforma coleta, usa, armazena e protege as informações de usuários (clientes finais) e lojistas parceiros cadastrados no aplicativo. Ao utilizar nossos serviços, você concorda com as práticas descritas neste documento, em total conformidade com a Lei Geral de Proteção de Dados (LGPD - Lei nº 13.709/2018).</p>
+                    <p class='mb-3'><strong>1. Informações que Coletamos:</strong><br>
+                    • <em>Dos Lojistas:</em> Razão Social, Nome Fantasia, CNPJ, e-mail, telefone comercial, endereço, dados bancários e documentos de identificação necessários para a abertura de subcontas e validação de conformidade financeira.<br>
+                    • <em>Dos Clientes Finais:</em> Nome completo, CPF, e-mail, número de telefone e histórico de acúmulo e resgate de pontos/recompensas dentro do aplicativo.</p>
+                    <p class='mb-3'><strong>2. Uso das Informações Financeiras e Integração com Terceiros:</strong> Nossa plataforma utiliza a API de serviços financeiros do Asaas Gestão Financeira Instituição de Pagamento S.A. para o processamento de cobranças, abertura de subcontas comerciais, transferências e pagamentos. Os dados cadastrais dos lojistas são compartilhados com o Asaas estritamente para a criação das subcontas de custódia vinculadas ao CNPJ e execução de transações (geração de PIX, boletos e saques).</p>
+                    <p class='mb-3'><strong>3. Isenção de Custódia:</strong> O aplicativo atua como mero integrador tecnológico. Todo o dinheiro real correspondente aos saldos de cashback permanece sob a guarda, custódia e responsabilidade do Asaas, não havendo mistura de fundos com a conta administrativa da plataforma.</p>
+                    <p class='mb-3'><strong>4. Segurança, Armazenamento e Criptografia:</strong> Declaramos para todos os fins legais que todos os dados sensíveis coletados pela plataforma — incluindo, mas não se limitando a, CPFs de usuários, senhas de acesso, faturamento comercial e logs de transações — <strong>permanecem 100% criptografados e confidenciais dentro da infraestrutura de servidores do Firebase</strong>. Adotamos rígidos padrões de segurança digital para impedir acessos não autorizados, vazamentos ou alterações de registros.</p>
+                    <p class='mb-2'><strong>5. Compartilhamento de Dados:</strong> Os dados de histórico de pontos de um cliente final são compartilhados internamente de forma automática e criptografada entre as subcontas dos lojistas de origem e destino no exato momento do resgate. Não comercializamos, alugamos ou compartilhamos dados pessoais de usuários com terceiros para fins de publicidade sem autorização expressa.</p>
+                `;
+            } else if(tipo === 'faq') {
+                t.innerText = "Perguntas Frequentes (FAQ)";
+                c.innerHTML = `
+                    <div class="space-y-4 max-h-[60vh] overflow-y-auto pr-1">
+                        <div class='border-b pb-2.5'>
+                            <strong class='block text-blue-600 text-sm font-bold mb-0.5'>Como ganho pontos no aplicativo?</strong>
+                            <span class='text-gray-600 text-[13px] leading-relaxed block'>Informe o seu CPF cadastrado no balcão de qualquer estabelecimento parceiro do ecossistema no momento do fechamento da sua compra para acumular seus créditos.</span>
+                        </div>
+                        <div class='border-b py-2.5'>
+                            <strong class='block text-blue-600 text-sm font-bold mb-0.5'>Quanto vale cada bloco de pontos?</strong>
+                            <span class='text-gray-600 text-[13px] leading-relaxed block'>Cada bloco de 5 pontos acumulados garante R$ 1,00 líquido de desconto real para ser utilizado em suas próximas compras dentro da rede.</span>
+                        </div>
+                        <div class='border-b py-2.5'>
+                            <strong class='block text-blue-600 text-sm font-bold mb-0.5'>Os meus pontos possuem prazo de validade?</strong>
+                            <span class='text-gray-600 text-[13px] leading-relaxed block'>Sim. Os pontos acumulados têm validade estrita de 90 dias a partir da data em que foram gerados. Se não forem utilizados nesse período, eles expiram automaticamente.</span>
+                        </div>
+                        <div class='border-b py-2.5'>
+                            <strong class='block text-blue-600 text-sm font-bold mb-0.5'>Como funciona o saldo e os saques para os Lojistas?</strong>
+                            <span class='text-gray-600 text-[13px] leading-relaxed block'>O saldo acumulado pelas vendas fica protegido em uma subconta digital atrelada ao CNPJ do lojista na instituição parceira (Asaas). O valor fica disponível para transferência assim que atingir o limite mínimo de segurança de R$ 100,00 por saque.</span>
+                        </div>
+                        <div class='border-b py-2.5'>
+                            <strong class='block text-blue-600 text-sm font-bold mb-0.5'>O que acontece quando o cliente gasta pontos vindos de outra loja?</strong>
+                            <span class='text-gray-600 text-[13px] leading-relaxed block'>O sistema opera uma câmara de compensação automatizada. O saldo real em dinheiro é transferido eletronicamente de forma direta entre as subcontas dos lojistas parceiros através da API, garantindo que quem recebeu o cliente tenha o dinheiro liberado para resgate.</span>
+                        </div>
+                        <div class='border-b py-2.5'>
+                            <strong class='block text-blue-600 text-sm font-bold mb-0.5'>Onde meus dados ficam guardados e protegidos?</strong>
+                            <span class='text-gray-600 text-[13px] leading-relaxed block'>Todas as informações confidenciais, históricos de pontos, senhas e CPFs trafegam e ficam armazenados em ambiente isolado com criptografia de ponta a ponta na infraestrutura de nuvem do Firebase.</span>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+        function fecharModalLegal() {
+            document.getElementById('modal-legal').classList.add('hidden');
+        }
+    </script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, onSnapshot, query, where, getDocs, addDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBo6XuAbK8CWjPnVdHtUzkObJVcSjFLO00",
+            authDomain: "meu-cashback.firebaseapp.com",
+            projectId: "meu-cashback",
+            storageBucket: "meu-cashback.firebasestorage.app",
+            messagingSenderId: "869937078666",
+            appId: "1:869937078666:web:b02bb26a8beb77a9b4a873"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        let escutadorUsuario = null;
+        let escutadorHistorico = null;
+        let dadosLojistaAtual = null;
+
+        async function calcularSaldoValidoReal(cpfCliente) {
+            try {
+                const q = query(collection(db, "historico_transacoes"), where("cliente_cpf", "==", cpfCliente), where("status", "in", ["concluido", "pix_enviado"]));
+                const snapshot = await getDocs(q);
+             
+                let saldoCalculado = 0;
+                const limiteDataValida = new Date();
+                limiteDataValida.setDate(limiteDataValida.getDate() - 90);
+
+                snapshot.forEach((docSnap) => {
+                    const transacao = docSnap.data();
+                    if (transacao.data_criacao) {
+                        const dataTransacao = transacao.data_criacao.toDate();
+                        if (transacao.tipo_operacao === 'envio_cashback') {
+                            if (dataTransacao >= limiteDataValida) {
+                                saldoCalculado += transacao.pontos_movimentados;
+                            }
+                        } else if (transacao.tipo_operacao === 'resgate_desconto') {
+                            saldoCalculado -= transacao.pontos_movimentados;
+                        }
+                    }
+                });
+                return saldoCalculado < 0 ? 0 : saldoCalculado;
+            } catch (err) {
+                return 0;
+            }
+        }
+
+        async function consultarSaldoClienteCPF() {
+            const cpfDigitado = document.getElementById('input-cpf-cliente').value.trim();
+            const boxResultado = document.getElementById('resultado-consulta-saldo');
+         
+            if (!cpfDigitado) {
+                alert("Por favor, digite o CPF do cliente para consultar!");
+                return;
+            }
+
+            boxResultado.className = "block bg-gray-50 text-gray-600 p-2 rounded-lg text-xs font-bold mt-2 border border-gray-200 text-center";
+            boxResultado.innerText = "⏳ Verificando cadastro...";
+
+            try {
+                const qUsuario = query(collection(db, "usuarios"), where("cpf", "==", cpfDigitado));
+                const snapshotUsuario = await getDocs(qUsuario);
+
+                if (snapshotUsuario.empty) {
+                    boxResultado.className = "block bg-red-50 text-red-700 p-3 rounded-lg text-xs font-bold mt-2 border border-red-200 text-center";
+                    boxResultado.innerHTML = "❌ CPF não registrado!<br><span class='font-normal text-gray-600'>Por favor, confira o número digitado.</span>";
+                    return;
+                }
+
+                const saldoFinal = await calcularSaldoValidoReal(cpfDigitado);
+
+                boxResultado.className = "block bg-blue-50 text-blue-800 p-3 rounded-lg text-xs font-bold mt-2 border border-blue-200 text-center";
+                boxResultado.innerHTML = "💰 Pontos Válido Atual:<br><span class='text-base text-blue-600'>" + saldoFinal.toFixed(2).replace('.', ',') + "</span>";
+
+            } catch (e) {
+                boxResultado.className = "block bg-red-50 text-red-700 p-2 rounded-lg text-xs font-bold mt-2 border border-red-200 text-center";
+                boxResultado.innerText = "❌ Erro ao consultar: " + e.message;
+            }
+        }
+
+        window.consultarSaldoClienteCPF = consultarSaldoClienteCPF;
+
+        function ajustarMenuLateralDinamico(tipo, isAdmin, estaLogado) {
+            const btnSidebarSair = document.getElementById('btn-sidebar-sair');
+            const menuCliente = document.getElementById('menu-btn-cliente');
+            const menuLojista = document.getElementById('menu-btn-empresario');
+            const menuAdmin = document.getElementById('menu-btn-admin');
+            const separadorAdmin = document.getElementById('menu-separador-admin');
+
+            menuCliente.classList.add('hidden');
+            menuLojista.classList.add('hidden');
+            menuAdmin.classList.add('hidden');
+            separadorAdmin.classList.add('hidden');
+            btnSidebarSair.classList.add('hidden');
+
+            if(estaLogado) {
+                btnSidebarSair.classList.remove('hidden');
+                if(tipo === 'lojista') {
+                    menuLojista.classList.remove('hidden');
+                } else if(tipo === 'cliente') {
+                    menuCliente.classList.remove('hidden');
+                }
+            }
+
+            if (isAdmin) {
+                menuAdmin.classList.remove('hidden');
+                separadorAdmin.classList.remove('hidden');
+            }
+            setTimeout(() => { if(window.lucide) window.lucide.createIcons(); }, 50);
+        }
+
+        onAuthStateChanged(auth, async (user) => {
+            if (escutadorUsuario) { escutadorUsuario(); escutadorUsuario = null; }
+            if (escutadorHistorico) { escutadorHistorico(); escutadorHistorico = null; }
+
+            if (user) {
+                let isUserAdmin = false;
+                try {
+                    const docAdmin = await getDoc(doc(db, "administradores", user.uid));
+                    if (docAdmin.exists() && docAdmin.data().master === true) {
+                        isUserAdmin = true;
+                    }
+                } catch(e) { console.error("Erro na verificação de admin:", e); }
+
+                escutadorUsuario = onSnapshot(doc(db, "usuarios", user.uid), async (snapshot) => {
+                    if (snapshot.exists()) {
+                        const dados = snapshot.data();
+                        if (dados.tipo === 'lojista') {
+                            ajustarMenuLateralDinamico('lojista', isUserAdmin, true);
+                            dadosLojistaAtual = { uid: user.uid, ...dados };
+                            window.dadosLojistaAtual = dadosLojistaAtual;
+
+                            document.getElementById('lojista-boas-vindas').innerText = `Painel: ${dados.nome}`;
+                            document.getElementById('lojista-saldo-distribuir').innerText = `${dados.saldo_distribuir || 0} pts`;
+                         
+                            const valAReceber = dados.a_receber || 0;
+                            document.getElementById('lojista-a-receber').innerText = `R$ ${valAReceber.toFixed(2).replace('.', ',')}`;
+                            document.getElementById('txt-lojista-pix').innerText = dados.chave_pix || "Não cadastrada";
+                           
+                            const btnSaque = document.getElementById('btn-solicitar-saque-money');
+                            if (valAReceber >= 100) {
+                                btnSaque.removeAttribute('disabled');
+                                btnSaque.className = "w-full bg-orange-500 hover:bg-orange-600 text-white text-[9px] py-1.5 rounded font-bold flex items-center justify-center gap-1 shadow-sm transition opacity-100 cursor-pointer";
+                                btnSaque.onclick = () => window.processarSaqueLojista(dadosLojistaAtual.id_wallet, valAReceber, dadosLojistaAtual.chave_pix, 'CPF');
+                            } else {
+                                btnSaque.setAttribute('disabled', 'true');
+                                btnSaque.className = "w-full bg-orange-500 hover:bg-orange-600 text-white text-[9px] py-1.5 rounded font-bold flex items-center justify-center gap-1 shadow-sm transition opacity-50 cursor-not-allowed";
+                                btnSaque.onclick = null;
+                            }
+
+                            document.getElementById('input-config-cashback').value = dados.configCashback || 5;
+                            document.getElementById('txt-limite-resgate-loja').innerText = dados.limite_resgate_porcentagem || 20;
+
+                            const btnRecarga = document.getElementById('btn-recarga');
+                            if (btnRecarga) {
+                                btnRecarga.onclick = function() {
+                                    if (dadosLojistaAtual?.uid) {
+                                        window.abrirModalRecarga(dadosLojistaAtual.uid);
+                                    } else {
+                                        alert("Erro: Não foi possível identificar a carteira digital do lojista ativo.");
+                                    }
+                                };
+                            }
+
+                            carregarHistoricoLojista(user.uid);
+                            navegar('empresario');
+                        } else {
+                            ajustarMenuLateralDinamico('cliente', isUserAdmin, true);
+                            dadosLojistaAtual = null;
+                            document.getElementById('cliente-boas-vindas').innerText = `Olá, ${dados.nome}`;
+                         
+                            const pontosValidos = await calcularSaldoValidoReal(dados.cpf);
+                            document.getElementById('cliente-saldo-pontos').innerText = `${pontosValidos} Pontos`;
+                            document.getElementById('cliente-saldo-reais').innerText = `(Equivale a R$ ${(pontosValidos * 0.20).toFixed(2).replace('.', ',')})`;
+                         
+                            document.getElementById('btn-ativar-qr').onclick = async () => {
+                                gerarQrCodeCliente(dados.cpf);
+                                if(window.tokenClienteAtivo) {
+                                    await updateDoc(doc(db, "usuarios", user.uid), { token_seguranca_ativo: window.tokenClienteAtivo });
+                                }
+                            };
+                            carregarHistoricoCliente(dados.cpf);
+                            navegar('cliente');
+                        }
+                    } else {
+                        if (isUserAdmin) {
+                            ajustarMenuLateralDinamico(null, true, true);
+                            navegar('adm');
+                        } else {
+                            navegar('guia');
+                        }
+                    }
+                });
+            } else {
+                ajustarMenuLateralDinamico(null, false, false);
+                navegar('login');
+            }
+        });
+
+        window.recuperarSenhaAcesso = async function() {
+            const email = document.getElementById('login-email').value;
+            if(!email) { alert("Por favor, digite seu e-mail no campo acima primeiro."); return; }
+            try {
+                await sendPasswordResetEmail(auth, email);
+                alert(`E-mail de redefinição enviado com sucesso para: ${email}.`);
+            } catch(e) { alert(`Erro: ${e.message}`); }
+        }
+
+        window.realizarLoginGoogle = async function() {
+            const provider = new GoogleAuthProvider();
+            try {
+                const resultado = await signInWithPopup(auth, provider);
+                const user = resultado.user;
+                const snap = await getDoc(doc(db, "usuarios", user.uid));
+                if(!snap.exists()) {
+                    await setDoc(doc(db, "usuarios", user.uid), {
+                        nome: user.displayName || "Usuário Google", email: user.email, tipo: "cliente", pontos: 0, cpf: ""
+                    });
+                }
+            } catch(e) { alert(`Falha na autenticação: ${e.message}`); }
+        }
+
+        function carregarHistoricoCliente(cpf) {
+            const container = document.getElementById('cliente-lista-historico');
+            const q = query(collection(db, "historico_transacoes"), where("cliente_cpf", "==", cpf));
+            escutadorHistorico = onSnapshot(q, (snapshot) => {
+                container.innerHTML = '';
+                if(snapshot.empty) { container.innerHTML = '<p class="text-xs text-gray-400 italic">Sem registros.</p>'; return; }
+             
+                const limiteDataValida = new Date();
+                limiteDataValida.setDate(limiteDataValida.getDate() - 90);
+
+                snapshot.forEach((d) => {
+                    const t = d.data();
+                    const item = document.createElement('div');
+                    const nfTxt = t.nota_fiscal ? `<br><small class="text-gray-400">NF: ${t.nota_fiscal}</small>` : '';
+                 
+                    let estaExpirado = false;
+                    if (t.tipo_operacao === 'envio_cashback' && t.data_criacao) {
+                        if (t.data_criacao.toDate() < limiteDataValida) {
+                            estaExpirado = true;
+                        }
+                    }
+
+                    if(t.status === 'estornado') {
+                        item.className = "p-2 bg-red-50 text-red-700 rounded border border-red-200 text-xs";
+                        item.innerHTML = `⚠️ <strong>Estornado:</strong> O lojista <strong>${t.lojista_nome}</strong> cancelou ${t.pontos_movimentados} pts.${nfTxt}`;
+                    } else if (estaExpirado) {
+                        item.className = "p-2 bg-gray-100 text-gray-400 rounded text-xs flex justify-between items-center line-through opacity-60";
+                        item.innerHTML = `<span><strong>${t.lojista_nome}</strong><br><small>Compra Expirada (90 dias)</small></span><span class='font-bold'>+${t.pontos_movimentados} pts</span>`;
+                    } else {
+                        const sinal = t.tipo_operacao === 'envio_cashback' ? '+' : '-';
+                        item.className = "p-2 bg-gray-50 rounded text-xs flex justify-between";
+                     
+                        let statusTag = t.tipo_operacao === 'envio_cashback' ? 'Compra' : 'Desconto';
+                        if(t.status === 'pix_enviado') {
+                            statusTag = "Pix Enviado";
+                        }
+
+                        item.innerHTML = `<span><strong>${t.lojista_nome}</strong><br><small>${statusTag}</small>${nfTxt}</span><span class='font-bold text-sm text-blue-600 w-max'>${sinal}${t.pontos_movimentados} pts</span>`;
+                    }
+                    container.appendChild(item);
+                });
+            });
+        }
+
+        function carregarHistoricoLojista(uid) {
+            const container = document.getElementById('lojista-lista-vendas');
+            const q = query(collection(db, "historico_transacoes"), where("lojista_id", "==", uid));
+            onSnapshot(q, (snapshot) => {
+                container.innerHTML = '';
+                
+                if (snapshot.empty) {
+                    container.innerHTML = '<p class="text-xs text-gray-400 italic">Nenhuma venda hoje.</p>';
+                    return;
+                }
+
+                snapshot.forEach((docSnap) => {
+                    const t = docSnap.data(); 
+                    const item = document.createElement('div');
+                    
+                    item.className = "p-2 bg-gray-50 rounded text-xs flex justify-between items-center mb-1 shadow-xs";
+                 
+                    let acao = "";
+                    if(t.status === 'estornado') {
+                        acao = '<span class="text-red-500 font-bold text-[10px]">Estornado</span>';
+                    } else if(t.status === 'pix_enviado') {
+                        acao = '<span class="text-green-600 font-bold text-[10px] bg-green-50 px-1.5 py-0.5 rounded border border-green-200 flex items-center gap-0.5">💸 Pix Enviado</span>';
+                    } else if(t.tipo_operacao === 'resgate_desconto') {
+                        acao = '<span class="text-gray-400 font-bold text-[10px] bg-gray-200 px-1.5 py-0.5 rounded flex items-center gap-0.5">🔒 Resgate</span>';
+                    } else {
+                        let podeEstornarPrazo = true;
+                        if(t.data_criacao) {
+                            const agora = new Date();
+                            const diferencaHoras = (agora - t.data_criacao.toDate()) / (1000 * 60 * 60);
+                            if(diferencaHoras > 2) podeEstornarPrazo = false;
+                        }
+                     
+                        if(podeEstornarPrazo) {
+                            acao = `<button onclick="window.solicitarEstornoBalcao('${docSnap.id}')" class="bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded font-bold">Estornar</button>`;
+                        } else {
+                            acao = '<span class="text-gray-400 text-[10px] italic">Expirado (>2h)</span>';
+                        }
+                    }
+
+                    const nfLabel = t.nota_fiscal ? ` | NF: ${t.nota_fiscal}` : '';
+                    item.innerHTML = `<span>CPF: ${t.cliente_cpf}<br><small class="font-medium">${t.pontos_movimentados} pts | ${t.tipo_operacao === 'envio_cashback' ? 'Envio' : 'Resgate'}${nfLabel}</small></span><div>${acao}</div>`;
+                    container.appendChild(item);
+                });
+                setTimeout(() => { if(window.lucide) window.lucide.createIcons(); }, 50);
+            });
+        }
+
+        window.calcularSugestaoMaxPontos = function() {
+            if (!dadosLojistaAtual) return;
+            const valorVenda = parseFloat(document.getElementById('input-valor-venda-receber').value) || 0;
+            const tetoPorcentagem = dadosLojistaAtual.limite_resgate_porcentagem || 20;
+            const descontoMaxReais = valorVenda * (tetoPorcentagem / 100);
+            const pontosMaximoPermitidos = Math.floor(descontoMaxReais * 5);
+         
+            document.getElementById('feedback-limite-resgate').innerHTML = `Esta empresa aceita no máximo <strong>${tetoPorcentagem}%</strong> em cashback. Limite para esta venda: <strong>${pontosMaximoPermitidos} pontos</strong> (R$ ${descontoMaxReais.toFixed(2)}).`;
+        }
+
+        window.processarTransacaoBalcao = async function() {
+            if(!dadosLojistaAtual) return;
+            const cpf = document.getElementById('input-cpf-cliente').value;
+            const pin = document.getElementById('input-pin').value;
+            const notaFiscal = document.getElementById('input-nota-fiscal').value || "";
+
+            if(!cpf || !pin || String(pin) !== String(dadosLojistaAtual.pin)) { alert("Dados ou PIN da loja incorretos!"); return; }
+
+            const q = query(collection(db, "usuarios"), where("cpf", "==", cpf));
+            const snap = await getDocs(q);
+            if(snap.empty) { alert("Cliente não encontrado!"); return; }
+            const docCli = snap.docs[0]; const dadosCli = docCli.data();
+
+            const porcentagemTaxaComerciante = dadosLojistaAtual.configCashback || 5;
+
+            if(abaAtivaBalcao === 'dar') {
+                const valor = parseFloat(document.getElementById('input-valor-compra').value) || 0;
+                if(valor <= 0) { alert("Valor inválido."); return; }
+             
+                const pts = Math.floor(valor * (porcentagemTaxaComerciante / 100) * 5);
+                if(dadosLojistaAtual.saldo_distribuir < pts) { alert("Saldo de recargas da loja insuficiente."); return; }
+
+                await updateDoc(doc(db, "usuarios", dadosLojistaAtual.uid), { saldo_distribuir: dadosLojistaAtual.saldo_distribuir - pts });
+                await updateDoc(doc(db, "usuarios", docCli.id), { pontos: (dadosCli.pontos || 0) + pts });
+                await registrarHistorico(dadosLojistaAtual.uid, dadosLojistaAtual.nome, docCli.id, cpf, valor, 'envio_cashback', pts, notaFiscal);
+                alert(`Sucesso! +${pts} pontos enviados.`);
+            } else {
+                const codigoSegurancaDigitado = document.getElementById('input-codigo-seguranca-cliente').value;
+                if(!codigoSegurancaDigitado) {
+                    alert("Ação Bloqueada! Para realizar o resgate de pontos, o cliente precisa ditar ou apresentar o Código de Segurança de 4 dígitos presente na tela do QR Code dele.");
+                    return;
+                }
+
+                if(String(codigoSegurancaDigitado) !== String(dadosCli.token_seguranca_ativo)) {
+                    alert("Código de Segurança Inválido ou já Expirado! Peça para o cliente atualizar o QR Code dele.");
+                    return;
+                }
+
+                const valorVenda = parseFloat(document.getElementById('input-valor-venda-receber').value) || 0;
+                const ptsAbater = parseInt(document.getElementById('input-desconto').value) || 0;
+             
+                if (valorVenda <= 0) { alert("Informe o valor da venda!"); return; }
+
+                const tetoPorcentagem = dadosLojistaAtual.limite_resgate_porcentagem || 20;
+                const valorMaxAbaterReais = valorVenda * (tetoPorcentagem / 100);
+                const pontosMaxPermitidos = Math.floor(valorMaxAbaterReais * 5);
+
+                if (ptsAbater > pontosMaxPermitidos) {
+                    alert(`Operação Recusada! Esta empresa está configurada para aceitar no máximo ${tetoPorcentagem}% do valor em pontos. O limite para esta compra é de ${pontosMaxPermitidos} pontos.`);
+                    return;
+                }
+
+                const pontosValidosAtuais = await calcularSaldoValidoReal(dadosCli.cpf);
+                if(ptsAbater <= 0 || pontosValidosAtuais < ptsAbater) { alert("Pontos insuficientes, expirados ou inválidos para resgate."); return; }
+                const reaisDesconto = ptsAbater * 0.20;
+
+                await updateDoc(doc(db, "usuarios", docCli.id), {
+                    pontos: Math.max(0, (dadosCli.pontos || 0) - ptsAbater),
+                    token_seguranca_ativo: ""
+                });
+                await updateDoc(doc(db, "usuarios", dadosLojistaAtual.uid), { a_receber: (dadosLojistaAtual.a_receber || 0) + reaisDesconto });
+                await registrarHistorico(dadosLojistaAtual.uid, dadosLojistaAtual.nome, docCli.id, cpf, reaisDesconto, 'resgate_desconto', ptsAbater, notaFiscal);
+                alert(`Sucesso! R$ ${reaisDesconto.toFixed(2)} recebidos em pontos.`);
+            }
+            limparFormBalcao();
+        }
+
+        async function registrarHistorico(lId, lNome, cId, cCpf, valor, tipo, pts, nf) {
+            await addDoc(collection(db, "historico_transacoes"), {
+                lojista_id: lId, lojista_nome: lNome, cliente_id: cId, cliente_cpf: cCpf, valor_venda: valor, tipo_operacao: tipo, pontos_movimentados: pts, status: "concluido", nota_fiscal: nf, data_criacao: serverTimestamp()
+            });
+        }
+
+        window.solicitarEstornoBalcao = async function(tId) {
+            const tSnap = await getDoc(doc(db, "historico_transacoes", tId));
+            const t = tSnap.data();
+         
+            if (t.tipo_operacao === 'resgate_desconto') {
+                alert("Operações de resgate de pontos são definitivas e não podem ser estornadas!");
+                return;
+            }
+
+            if(t.data_criacao) {
+                const agora = new Date();
+                const diferencaHoras = (agora - t.data_criacao.toDate()) / (1000 * 60 * 60);
+                if(diferencaHoras > 2) { alert("Erro: O prazo de limite de 2 horas para este estorno expirou."); return; }
+            }
+
+            if(!confirm("Deseja estornar e reverter os saldos deste envio de cashback?")) return;
+            try {
+                const qCli = await getDocs(query(collection(db, "usuarios"), where("cpf", "==", t.cliente_cpf)));
+                const docCli = qCli.docs[0]; const dCli = docCli.data();
+                const dLoja = (await getDoc(doc(db, "usuarios", t.lojista_id))).data();
+
+                if(dCli.pontos < t.pontos_movimentados) {
+                    alert("Impossível realizar estorno: O cliente já utilizou os pontos acumulados desta compra em outro local.");
+                    return;
+                }
+             
+                await updateDoc(doc(db, "usuarios", docCli.id), { pontos: dCli.pontos - t.pontos_movimentados });
+                await updateDoc(doc(db, "usuarios", t.lojista_id), { saldo_distribuir: dLoja.saldo_distribuir + t.pontos_movimentados });
+                await updateDoc(doc(db, "historico_transacoes", tId), { status: "estornado" });
+                alert("Operação estornada com sucesso.");
+            } catch(e) { alert(e.message); }
+        }
+
+        window.processarSaqueLojista = async function(walletIdDoLojista, valorSaque, chavePixLojista, tipoChavePix) {
+            if (parseFloat(valorSaque) < 100) {
+                alert("O valor mínimo para realizar o saque é de R$ 100,00.");
+                return;
+            }
+            if (!walletIdDoLojista) {
+                alert("Erro: Este lojista não possui uma carteira digital vinculada.");
+                return;
+            }
+
+            try {
+                const resposta = await fetch('https://api-asaas.onrender.com/solicitar-saque.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        walletId: walletIdDoLojista,
+                        valor: parseFloat(valorSaque),
+                        chavePix: chavePixLojista,
+                        tipoPix: tipoChavePix
+                    })
+                });
+
+                const resultado = await resposta.json();
+
+                if (!resposta.ok || !resultado.sucesso) {
+                    throw new Error(resultado.erro || "Erro ao processar transferência Pix.");
+                }
+
+                await updateDoc(doc(db, "usuarios", dadosLojistaAtual.uid), { a_receber: 0 });
+                alert("Saque realizado com sucesso! O dinheiro já está a caminho.");
+               
+            } catch (erro) {
+                alert("Falha no saque: " + erro.message);
+            }
+        }
+
+        window.salvarPorcentagemLojaMaster = async function(lojaId) {
+            const inputVal = document.getElementById(`porcentagem-adm-${lojaId}`).value;
+            const inputLimite = document.getElementById(`limite-adm-${lojaId}`).value;
+            const novaPorcentagem = parseInt(inputVal) || 5;
+            const novoLimiteResgate = parseInt(inputLimite) || 20;
+            try {
+                await updateDoc(doc(db, "usuarios", lojaId), {
+                    configCashback: novaPorcentagem,
+                    limite_resgate_porcentagem: novoLimiteResgate
+                });
+                await setDoc(doc(db, "empresas", lojaId), {
+                    cashback: novaPorcentagem,
+                    limite_resgate_porcentagem: novoLimiteResgate
+                }, { merge: true });
+
+                alert("Configurações forçadas pelo admin com sucesso!");
+            } catch(e) { 
+                alert("Erro ao atualizar: " + e.message); 
+            }
+        };  
+
+        window.concluirPagamentoPixMaster = async function(saqueId) {
+            if(!confirm("Você confirma que já fez o Pix de repasse líquido para esta empresa?")) return;
+            try {
+                const sSnap = await getDoc(doc(db, "solicitacoes_saque", saqueId));
+                if(sSnap.exists()){
+                    const dadosSaque = sSnap.data();
+                    const qTrans = query(collection(db, "historico_transacoes"), where("lojista_id", "==", dadosSaque.lojista_id), where("status", "==", "concluido"));
+                    const snapTrans = await getDocs(qTrans);
+                    for (const docT of snapTrans.docs) {
+                        if(docT.data().tipo_operacao === 'resgate_desconto') {
+                            await updateDoc(doc(db, "historico_transacoes", docT.id), { status: "pix_enviado" });
+                        }
+                    }
+                }
+                await deleteDoc(doc(db, "solicitacoes_saque", saqueId));
+                alert("Saque marcado como Pago!");
+            } catch(e) { alert(e.message); }
+        }
+
+        window.excluirEmpresaMaster = async function(uidLojista, nomeLoja) {
+            if(!confirm(`⚠️ ATENÇÃO:\nTem certeza que deseja apagar a empresa "${nomeLoja}"?`)) return;
+            try {
+                await deleteDoc(doc(db, "empresas", uidLojista));
+                await deleteDoc(doc(db, "usuarios", uidLojista));
+                alert("Empresa excluída com sucesso.");
+            } catch(e) { alert(`Erro ao deletar: ${e.message}`); }
+        }
+
+        function limparFormBalcao() {
+            document.getElementById('input-cpf-cliente').value = '';
+            document.getElementById('input-valor-compra').value = '';
+            document.getElementById('input-valor-venda-receber').value = '';
+            document.getElementById('input-desconto').value = '';
+            document.getElementById('input-nota-fiscal').value = '';
+            document.getElementById('input-pin').value = '';
+            if(document.getElementById('input-codigo-seguranca-cliente')) {
+                document.getElementById('input-codigo-seguranca-cliente').value = '';
+            }
+            document.getElementById('feedback-limite-resgate').innerText = "Cada 5 pontos equivalem a R$ 1,00 de abatimento.";
+        }
+
+        window.salvarConfigCashbackEx = async function() {
+            if (!window.dadosLojistaAtual) return;
+
+            const lojistaUid = window.dadosLojistaAtual.uid;
+            const val = parseFloat(document.getElementById('input-config-cashback').value) || 5;
+
+            try {
+                const docEmpresaRef = doc(db, "empresas", lojistaUid);
+                const docEmpresaSnap = await getDoc(docEmpresaRef);
+                const jaExisteEmpresa = docEmpresaSnap.exists();
+
+                if (jaExisteEmpresa) {
+                    const diaSemana = new Date().getDay();
+                    if (diaSemana !== 0 && diaSemana !== 6) {
+                        alert("Operação Bloqueada!\n\nPara garantir a transparência com os consumidores, as taxas de cashback de empresas já ativas só podem ser modificadas nos fins de semana (Sábado ou Domingo).");
+                        return;
+                    }
+                }
+
+                await updateDoc(doc(db, "usuarios", lojistaUid), {
+                    cashback_config: val,
+                    configCashback: val
+                });
+
+                await setDoc(docEmpresaRef, {
+                    nome: window.dadosLojistaAtual.nome || "Nome não informado",
+                    ramo: window.dadosLojistaAtual.ramo || "Geral",
+                    endereco: window.dadosLojistaAtual.endereco || "Não informado",
+                    whatsapp: window.dadosLojistaAtual.whatsapp || "49999999999",
+                    cashback: val,
+                    limite_resgate_porcentagem: window.dadosLojistaAtual.limite_resgate_porcentagem || 20
+                }, { merge: true });
+
+                alert(jaExisteEmpresa ? "Sua oferta de cashback foi publicada com sucesso!" : "Oferta de cashback publicada com sucesso!");
+
+            } catch (e) {
+                console.error("Erro ao salvar configuração: ", e);
+                alert("Erro ao salvar: " + e.message);
+            }
+        }
+
+        window.transferirParaCredito = async function() {
+            if (!dadosLojistaAtual || !dadosLojistaAtual.a_receber) return;
+            const pts = Math.floor(dadosLojistaAtual.a_receber * 5);
+            if(confirm(`Mudar R$ ${dadosLojistaAtual.a_receber.toFixed(2)} por ${pts} pontos de recarga para o balcão?`)) {
+                await updateDoc(doc(db, "usuarios", dadosLojistaAtual.uid), { a_receber: 0, saldo_distribuir: (dadosLojistaAtual.saldo_distribuir || 0) + pts });
+            }
+        }
+
+        window.realizarCadastroEx = async function() {
+            const nome = document.getElementById('cad-nome').value;
+            const documento = document.getElementById('cad-doc').value;
+            const email = document.getElementById('cad-email').value;
+            const senha = document.getElementById('cad-senha').value;
+            const tipo = document.getElementById('cad-tipo').value;
+
+            if (!nome || !documento || !email || !senha) {
+                alert("Campos incompletos!");
+                return;
+            }
+
+            const aceitouTermos = document.getElementById("chk_termos").checked;
+            const aceitouPolitica = document.getElementById("chk_politica").checked;
+
+            if (!aceitouTermos || !aceitouPolitica) {
+                alert("Para prosseguir e criar sua conta, você precisa ler e aceitar os Termos de Uso e a Política de Privacidade.");
+                return;
+            }
+
+            const btnCadastro = document.querySelector("button[onclick='window.realizarCadastroEx()']");
+            let textoOriginalBtn = "Finalizar Cadastro";
+           
+            if (btnCadastro) {
+                textoOriginalBtn = btnCadastro.innerText;
+                btnCadastro.innerText = "⏳ Processando cadastro seguro...";
+                btnCadastro.disabled = true;
+            }
+
+            try {
+                let walletId = "";
+
+                if (tipo === 'lojista') {
+                    const whatsapp = document.getElementById('cad-whatsapp').value || "49999999999";
+
+                    const respostaApi = await fetch('https://api-asaas.onrender.com/criar-subconta.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ nome: nome, email: email, documento: documento, whatsapp: whatsapp })
+                    });
+
+                    const resultadoAsaas = await respostaApi.json();
+
+                    if (!respostaApi.ok || !resultadoAsaas.sucesso) {
+                        throw new Error(resultadoAsaas.erro || "Falha ao gerar conta no Asaas.");
+                    }
+
+                    walletId = resultadoAsaas.walletId;
+                }
+
+                const cred = await createUserWithEmailAndPassword(auth, email, senha);
+                       
+                const userObj = {
+                    nome,
+                    email,
+                    tipo,
+                    aceitouTermosEPoliticas: true,
+                    dataAceiteTermos: new Date().toISOString()
+                };
+
+                if (tipo === 'lojista') {
+                    userObj.saldo_distribuir = 0;
+                    userObj.a_receber = 0;
+                    userObj.cashback_config = 5;
+                    userObj.configCashback = 5;
+                    userObj.limite_resgate_porcentagem = 20;
+                    userObj.pin = document.getElementById('cad-pin').value || "1234";
+                    userObj.ramo = document.getElementById('cad-ramo').value || "Comércio";
+                    userObj.endereco = document.getElementById('cad-endereco').value || "Não informado";
+                    userObj.whatsapp = document.getElementById('cad-whatsapp').value || "49999999999";
+                    userObj.chave_pix = document.getElementById('cad-pix').value || "Não informada";
+                    userObj.id_wallet = walletId;
+                } else {
+                    userObj.cpf = documento;
+                    userObj.pontos = 0;
+                }
+
+                await setDoc(doc(db, "usuarios", cred.user.uid), userObj);
+
+                if (tipo === 'lojista') {
+                    alert("Lojista cadastrado e Conta Digital Asaas vinculada com sucesso!");
+                } else {
+                    alert("Cadastrado com sucesso!");
+                }
+
+            } catch(e) {
+                console.error("Erro no cadastro:", e);
+                alert("Erro no cadastro: " + e.message);
+            } finally {
+                if (btnCadastro) {
+                    btnCadastro.innerText = textoOriginalBtn;
+                    btnCadastro.disabled = false;
+                }
+            }
+        };
+
+        window.compensarPontosLojistas = async function(clienteId, walletIdDestino, valorTotalAPagar) {
+            let valorRestante = parseFloat(valorTotalAPagar);
+            if (valorRestante <= 0) { alert("O valor da compra deve ser maior que zero."); return; }
+
+            try {
+                const q = query(collection(db, "transacoes"), where("clienteId", "==", clienteId), where("tipo", "==", "ganhou_pontos"));
+                const querySnapshot = await getDocs(q);
+
+                if (querySnapshot.empty) { alert("Nenhum histórico de pontos encontrado."); return; }
+
+                let saldoPorLojista = {};
+                querySnapshot.forEach((docSnap) => {
+                    const t = docSnap.data();
+                    if (t.lojistaId && t.id_wallet_lojista && parseFloat(t.pontos) > 0) {
+                        if (!saldoPorLojista[t.lojistaId]) {
+                            saldoPorLojista[t.lojistaId] = { walletId: t.id_wallet_lojista, saldo: 0 };
+                        }
+                        saldoPorLojista[t.lojistaId].saldo += parseFloat(t.pontos);
+                    }
+                });
+
+                let transacoesParaExecutar = [];
+                for (const lojistaId in saldoPorLojista) {
+                    if (valorRestante <= 0) break;
+                    const dados = saldoPorLojista[lojistaId];
+                    if (dados.saldo <= 0 || !dados.walletId) continue;
+
+                    if (dados.saldo >= valorRestante) {
+                        transacoesParaExecutar.push({ walletIdOrigem: dados.walletId, valor: valorRestante });
+                        valorRestante = 0;
+                    } else {
+                        transacoesParaExecutar.push({ walletIdOrigem: dados.walletId, valor: dados.saldo });
+                        valorRestante -= dados.saldo;
+                    }
+                }
+
+                if (valorRestante > 0) { alert("Saldo de pontos insuficiente."); return; }
+
+                for (const transacao of transacoesParaExecutar) {
+                    const resposta = await fetch('https://api-asaas.onrender.com/transferir-entre-subcontas.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ walletIdOrigem: transacao.walletIdOrigem, walletIdDestino: walletIdDestino, valor: transacao.valor })
+                    });
+                    const resultado = await resposta.json();
+                    if (!resposta.ok || !resultado.sucesso) throw new Error(resultado.erro);
+                }
+                alert("Pagamento processado com sucesso!");
+            } catch (erro) { alert("Erro ao processar as transferências de pontos: " + erro.message); }
+        };
+
+       window.abrirModalRecarga = function(lojistaId) {
+    getDoc(doc(db, "usuarios", lojistaId)).then((docSnap) => {
+        if (docSnap.exists()) {
+            const dadosLojista = docSnap.data();
+            
+            // 🔍 Pega o ID da carteira testando id_wallet (como está salvo no Firestore)
+            const walletId = dadosLojista.id_wallet || dadosLojista.walletId || dadosLojista.asaasCustomerId;
+
+            if (!walletId) {
+                alert("Este lojista não possui o ID do Asaas (id_wallet) associado.");
+                return;
+            }
+
+            document.getElementById("modalRecarga").style.display = "block";
+
+            document.getElementById("btnGerarPix").onclick = function() {
+                gerarPixComSplit(220.00, walletId); // Passa o walletId correto
+            };
+        }
+    }).catch((error) => { console.error("Erro ao buscar lojista: ", error); });
+};
+
+
+     function gerarPixComSplit(valor, walletId) {
+    const urlBackend = "https://api-asaas.onrender.com/gerar_pix_split.php"; 
+
+    fetch(urlBackend, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ 
+            valor: valor, 
+            id_wallet: walletId,     // Enviando como id_wallet
+            walletId: walletId      // Enviando como walletId (para garantir compatibilidade)
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.payload) {
+            document.getElementById("textoCopiaCola").value = data.payload;
+            document.getElementById("imagemQrCode").src = "data:image/png;base64," + data.encodedImage;
+        } else {
+            alert("Erro ao gerar o Pix: " + (data.erro || "Falha na resposta do servidor."));
+        }
+    })
+    .catch(err => console.error("Erro de rede: ", err));
+}
+
+
+        window.liberarAdm = async function() {
+            const currentUser = auth.currentUser;
+            if(!currentUser) return;
+
+            try {
+                const checkDoc = await getDoc(doc(db, "administradores", currentUser.uid));
+                if(checkDoc.exists() && checkDoc.data().master === true) {
+                    document.getElementById('adm-auth').classList.add('hidden');
+                    document.getElementById('adm-conteudo').classList.remove('hidden');
+                 
+                    onSnapshot(collection(db, "solicitacoes_saque"), (snapshotSaques) => {
+                        const boxSaques = document.getElementById('adm-lista-saques-pendentes');
+                        boxSaques.innerHTML = '';
+                        if(snapshotSaques.empty) {
+                            boxSaques.innerHTML = '<p class="text-gray-400 italic text-[11px]">Nenhuma transferência Pix pendente.</p>';
+                            return;
+                        }
+                        snapshotSaques.forEach(async docS => {
+                            const s = docS.data();
+                            let pixFinal = s.chave_pix;
+                            if (!pixFinal) {
+                                try {
+                                    const userSnap = await getDoc(doc(db, "usuarios", s.lojista_id));
+                                    if (userSnap.exists()) pixFinal = userSnap.data().chave_pix || "Não cadastrada";
+                                } catch(e) { pixFinal = "Erro ao buscar Pix"; }
+                            }
+
+                            const row = document.createElement('div');
+                            row.className = "p-2.5 bg-orange-50 border border-orange-200 text-orange-950 rounded-xl flex justify-between items-center font-medium mb-1.5";
+                            row.innerHTML = `
+                                <div>
+                                    <span class="font-bold text-gray-900">${s.lojista_nome}</span><br>
+                                    <span class="text-[10px] text-gray-500 block">Bruto: R$ ${s.valor_bruto.toFixed(2)} | Taxa 1%: R$ ${s.taxa_app.toFixed(2)}</span>
+                                    <span class="text-xs text-green-700 font-black">PAGAR LÍQUIDO PIX: R$ ${s.valor_liquido.toFixed(2)}</span>
+                                    <span class="text-[10px] text-emerald-900 bg-emerald-100 px-1.5 py-0.5 rounded block font-mono font-bold mt-1 select-all">🔑 Pix: ${pixFinal}</span>
+                                </div>
+                                <button onclick="window.concluirPagamentoPixMaster('${docS.id}')" class="bg-green-600 text-white font-black px-2.5 py-1 rounded text-[10px] hover:bg-green-700 transition">Concluir Pago</button>
+                            `;
+                            boxSaques.appendChild(row);
+                        });
+                    });
+
+                    onSnapshot(collection(db, "usuarios"), (snap) => {
+                        let lojas = 0, dinheiroCirculando = 0, repasses = 0;
+                        const listContainer = document.getElementById('adm-lista-empresas');
+                        listContainer.innerHTML = '';
+
+                        snap.forEach(d => {
+                            const user = d.data();
+                            const uidLojista = d.id;
+                            if(user.tipo === 'lojista') {
+                                lojas++;
+                                repasses += (user.a_receber || 0);
+                                dinheiroCirculando += (user.saldo_distribuir || 0) * 0.20;
+                             
+                                const porcentagemAtual = user.configCashback || 5;
+                                const limiteResgateAtual = user.limite_resgate_porcentagem || 20;
+                                const item = document.createElement('div');
+                                item.className = "p-2 bg-gray-50 border rounded mb-1 flex justify-between items-center text-xs";
+                             
+                                item.innerHTML = `
+                                    <div class="max-w-[50%]">
+                                        <strong class="text-gray-800 text-[13px]">${user.nome}</strong><br>
+                                        <span class='text-[10px] text-gray-500 font-medium block'>Créditos: ${user.saldo_distribuir || 0} pts</span>
+                                        <span class='text-[10px] text-green-700 font-bold block'>A Receber: R$ ${(user.a_receber || 0).toFixed(2)}</span>
+                                    </div>
+                                    <div class="flex items-center gap-1.5">
+                                        <div class="flex flex-col gap-1 text-right">
+                                            <div class="flex items-center bg-white border rounded px-1 w-max ml-auto">
+                                                <span class="text-[9px] text-gray-400 mr-1 font-bold">Dar:</span>
+                                                <input type="number" id="porcentagem-adm-${uidLojista}" value="${porcentagemAtual}" class="w-6 text-center font-bold p-0.5 text-black focus:outline-none text-[11px] bg-transparent">%
+                                            </div>
+                                            <div class="flex items-center bg-white border rounded px-1 w-max ml-auto">
+                                                <span class="text-[9px] text-gray-400 mr-1 font-bold">Teto:</span>
+                                                <input type="number" id="limite-adm-${uidLojista}" value="${limiteResgateAtual}" class="w-6 text-center font-bold p-0.5 text-black focus:outline-none text-[11px] bg-transparent">%
+                                            </div>
+                                        </div>
+                                        <button onclick="window.salvarPorcentagemLojaMaster('${uidLojista}')" class="bg-blue-600 text-white px-2 py-2 rounded hover:bg-blue-700 font-black text-[10px]">Salvar</button>
+                                        <button onclick="window.excluirEmpresaMaster('${uidLojista}', '${user.nome}')" class="text-red-500 hover:bg-red-50 p-1.5 rounded transition">
+                                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                        </button>
+                                    </div>
+                                `;
+                                listContainer.appendChild(item);
+                            }
+                        });
+                     
+                        document.getElementById('adm-total-empresas').innerText = lojas;
+                        document.getElementById('adm-total-dinheiro').innerText = `R$ ${dinheiroCirculando.toFixed(2)}`;
+                        document.getElementById('adm-total-repasse').innerText = `R$ ${repasses.toFixed(2)}`;
+                        document.getElementById('adm-total-taxas').innerText = `R$ ${(repasses * 0.10).toFixed(2)}`;
+                    });
+                    setTimeout(() => { if(window.lucide) window.lucide.createIcons(); }, 300);
+                }
+            } catch(erro) { alert("Erro ao validar: " + erro.message); }
+        }
+
+        async function realizarLogin() {
+            try { await signInWithEmailAndPassword(auth, document.getElementById('login-email').value, document.getElementById('login-senha').value); } catch(e) { alert("Falha no login."); }
+        }
+        async function deslogar() { await signOut(auth); }
+        
+        onSnapshot(collection(db, "empresas"), (snap) => {
+            const container = document.getElementById('lista-empresas-container');
+            container.innerHTML = '';
+
+            snap.forEach((d) => {
+                const em = d.data();
+                if (!em.nome || !em.ramo) return;
+
+                const b = document.createElement('div');
+                const tetoResgate = em.limite_resgate_porcentagem || 20;
+
+                b.className = "card-empresa bg-white p-4 rounded-xl border flex justify-between items-center cursor-pointer hover:border-blue-400 shadow-sm";
+                b.onclick = () => verDetalhesEmpresa(em.nome, em.ramo, em.cashback, em.endereco, em.whatsapp, tetoResgate);
+
+                b.innerHTML = `
+                    <div>
+                        <h3 class="nome-empresa font-bold text-sm text-gray-800">${em.nome}</h3>
+                        <p class="text-xs text-gray-400">${em.ramo}</p>
+                    </div>
+                    <div class="flex flex-col gap-1 items-end">
+                        <span class="bg-green-100 text-green-800 font-bold text-[10px] px-2 py-0.5 rounded-full whitespace-nowrap">Ganha: ${em.cashback}%</span>
+                        <span class="bg-orange-100 text-orange-800 font-bold text-[10px] px-2 py-0.5 rounded-full whitespace-nowrap">Aceita até: ${tetoResgate}% em pts</span>
+                    </div>
+                `;
+
+                container.appendChild(b);
+            });
+
+            inicializarFiltroBusca();
+        });
+
+        window.realizarLogin = realizarLogin; 
+        window.deslogar = deslogar;
+
+        let instanciaGraficoMovimentacao = null;
+        let instanciaGraficoPessoas = null;
+
+        async function carregarGraficosDashboardMaster() {
+            try {
+                const q = query(collection(db, "historico_transacoes"));
+                const snapshot = await getDocs(q);
+                const dadosPorData = {};
+
+                snapshot.forEach((docSnap) => {
+                    const transacao = docSnap.data();
+                    let dataTexto = "Sem Data";
+                    if (transacao.data_criacao) {
+                        const dataObj = transacao.data_criacao.toDate ? transacao.data_criacao.toDate() : new Date(transacao.data_criacao);
+                        dataTexto = dataObj.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+                    }
+                    if (!dadosPorData[dataTexto]) dadosPorData[dataTexto] = { valorTotal: 0, totalPessoas: 0 };
+                    dadosPorData[dataTexto].valorTotal += parseFloat(transacao.valor_venda || 0);
+                    dadosPorData[dataTexto].totalPessoas += 1;
+                });
+
+                const datasEixoX = Object.keys(dadosPorData).sort();
+                const valoresEixoY = datasEixoX.map(data => dadosPorData[data].valorTotal);
+                const pessoasEixoY = datasEixoX.map(data => dadosPorData[data].totalPessoas);
+
+                const ctxMov = document.getElementById('graficoMovimentacao').getContext('2d');
+                if (instanciaGraficoMovimentacao) instanciaGraficoMovimentacao.destroy();
+                instanciaGraficoMovimentacao = new Chart(ctxMov, {
+                    type: 'line',
+                    data: {
+                        labels: datasEixoX,
+                        datasets: [{ label: 'Volume de Vendas (R$)', data: valoresEixoY, borderColor: '#2563eb', backgroundColor: 'rgba(37, 99, 235, 0.1)', borderWidth: 3, tension: 0.3, fill: true }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+
+                const ctxPes = document.getElementById('graficoPessoas').getContext('2d');
+                if (instanciaGraficoPessoas) instanciaGraficoPessoas.destroy();
+                instanciaGraficoPessoas = new Chart(ctxPes, {
+                    type: 'bar',
+                    data: {
+                        labels: datasEixoX,
+                        datasets: [{ label: 'Atendimentos Realizados', data: pessoasEixoY, backgroundColor: '#10b981', borderRadius: 6 }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+            } catch (error) { console.error("Erro ao gerar gráficos: ", error); }
+        }
+        carregarGraficosDashboardMaster();
+
+        function inicializarFiltroBusca() {
+            const inputBusca = document.getElementById('busca-empresas');
+            if (!inputBusca) return;
+
+            inputBusca.replaceWith(inputBusca.cloneNode(true));
+            const novoInputBusca = document.getElementById('busca-empresas');
+
+            novoInputBusca.addEventListener('input', () => {
+                const termo = novoInputBusca.value.toLowerCase();
+                const cards = document.querySelectorAll('.card-empresa');
+
+                cards.forEach(card => {
+                    const nomeElemento = card.querySelector('.nome-empresa');
+                    if (nomeElemento) {
+                        const nomeEmpresa = nomeElemento.textContent.toLowerCase();
+                        if (nomeEmpresa.includes(termo)) {
+                            card.classList.remove('hidden');
+                        } else {
+                            card.classList.add('hidden');
+                        }
+                    }
+                });
+            });
+        }
+
+        window.voltarDaListaEmpresas = function() {
+            const user = auth.currentUser;
+            if (user) {
+                if (dadosLojistaAtual && dadosLojistaAtual.tipo === 'lojista') {
+                    navegar('empresario');
+                } else {
+                    navegar('cliente');
+                }
+            } else {
+                navegar('login');
+            }
+        };
+    </script>
+</body>
+</html>
